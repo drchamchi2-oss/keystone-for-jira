@@ -10,8 +10,6 @@ wrong: *who really knows this?*
 Built for **Codegeist 2026** — Apps for Software Teams, plus the Rovo agents and Atlassian
 MCP bonus categories.
 
-![Issue panel](docs/screenshots/issue-panel.png)
-
 ## Screenshots
 
 | | |
