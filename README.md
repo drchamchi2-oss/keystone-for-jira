@@ -20,8 +20,10 @@ MCP bonus categories.
 | The handoff brief, ready to send or post as a comment | The project's Knowledge Map, ranked by bus factor |
 
 A 2-minute demo video (no voice-over, captions only) walks the same flows and shows the
-real test and manifest output: `downloads/codegeist2026_demo.mp4` in this submission
-bundle, and `node scripts/render_video.py` regenerates it from the captured screens.
+real test and manifest output: <https://youtu.be/oGAT3Z-6Y7s>. `node scripts/render_video.py`
+regenerates it from the captured screens.
+
+Repository: <https://github.com/drchamchi2-oss/keystone-for-jira>
 
 ---
 
