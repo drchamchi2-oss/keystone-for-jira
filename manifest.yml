@@ -1,0 +1,174 @@
+app:
+  id: "ari:cloud:ecosystem::app/0e5b3c1a-9d47-4a2f-8f61-2b7c9a1e5d30"
+  runtime:
+    name: nodejs22.x
+  # app.rovo metadata lands here once Atlassian's manifest schema accepts it (required
+  # from 2027-01-05 for apps that ship rovo:skill / rovo:mcp). See SUBMISSION.md.
+  # rovo:
+  #   tag: keystone
+  #   description: Expertise and bus-factor map built from your Jira work history
+  #   keywords: [bus-factor, expertise, handoff, context]
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - write:jira-work
+    - storage:app
+
+modules:
+  jira:issuePanel:
+    - key: keystone-issue-panel
+      title: Keystone · who knows this
+      icon: resource:ui;keystone.svg
+      resource: ui
+      resolver:
+        function: resolver
+      viewportSize: medium
+
+  jira:projectPage:
+    - key: keystone-knowledge-map
+      title: Knowledge Map
+      icon: resource:ui;keystone.svg
+      resource: ui
+      resolver:
+        function: resolver
+      layout: native
+
+  function:
+    - key: resolver
+      handler: backend/index.handler
+    - key: fn-who-knows-issue
+      handler: backend/index.whoKnowsIssue
+    - key: fn-component-bus-factor
+      handler: backend/index.componentBusFactor
+    - key: fn-find-knowledge-gaps
+      handler: backend/index.findKnowledgeGaps
+    - key: fn-draft-handoff-brief
+      handler: backend/index.draftHandoffBrief
+    - key: fn-share-handoff-brief
+      handler: backend/index.shareHandoffBrief
+
+  action:
+    - key: who-knows-issue
+      name: Who knows this issue
+      function: fn-who-knows-issue
+      actionVerb: GET
+      description: |
+        Ranks the people who actually know a Jira issue, with the evidence behind each
+        ranking (comments, status moves, worklogs, reviews, doc edits) and how recent it is.
+        Use before assigning, reviewing or handing off work to someone new.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue to find known experts for, e.g. PAY-412
+
+    - key: component-bus-factor
+      name: Component bus factor
+      function: fn-component-bus-factor
+      actionVerb: GET
+      description: |
+        Returns the bus factor and knowledge concentration for a Jira component
+        (how many people must leave before nobody knows how to work on it), the ranked
+        experts, open issue count and last activity date.
+      inputs:
+        component:
+          title: Component name
+          type: string
+          required: true
+          description: The Jira component name, e.g. settlement-engine
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Project to scope the answer to, e.g. PAY. Defaults to the current project.
+
+    - key: find-knowledge-gaps
+      name: Find knowledge gaps
+      function: fn-find-knowledge-gaps
+      actionVerb: GET
+      description: |
+        Lists where the team's knowledge is thin before it hurts: single-person components,
+        components with no known expert, and components whose knowledge has gone stale
+        (no evidence in the last 90 days) while work is still open.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Project to scan, e.g. PAY. Defaults to the current project.
+
+    - key: draft-handoff-brief
+      name: Draft handoff brief
+      function: fn-draft-handoff-brief
+      actionVerb: GET
+      description: |
+        Produces a ready-to-send handoff brief in Markdown for an issue: who knows it,
+        what they worked on, the risk if they are unavailable, and the next step a
+        newcomer should take.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue being handed off, e.g. PAY-412
+
+    - key: share-handoff-brief
+      name: Share handoff brief as comment
+      function: fn-share-handoff-brief
+      actionVerb: CREATE
+      description: |
+        Posts the generated handoff brief as a comment on the Jira issue so the next owner
+        has the context in the work item itself. Only use when the user asks to share it.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue to comment on, e.g. PAY-412
+
+  rovo:skill:
+    - key: handoff-briefer
+      source:
+        dir: skills/handoff-briefer
+      dependencies:
+        tools:
+          - who-knows-issue
+          - component-bus-factor
+          - draft-handoff-brief
+
+  rovo:agent:
+    - key: keystone-agent
+      name: Keystone
+      description: Knows who knows the work, and where the team's knowledge has a single point of failure
+      prompt: resource:agent;prompts/keystone-agent.txt
+      conversationStarters:
+        - Who really knows PAY-412?
+        - Which components depend on one person?
+        - Draft a handoff brief for the settlement work
+      actions:
+        - who-knows-issue
+        - component-bus-factor
+        - find-knowledge-gaps
+        - draft-handoff-brief
+      skills:
+        - handoff-briefer
+      followUpPrompt: Offer to draft a handoff brief or name the second person to bring in.
+
+  rovo:mcp:
+    - key: keystone-mcp
+      name: Keystone
+      tools:
+        - who-knows-issue
+        - component-bus-factor
+        - find-knowledge-gaps
+        - draft-handoff-brief
+        - share-handoff-brief
+
+resources:
+  - key: ui
+    path: static/keystone/build
+  - key: agent
+    path: resources/agent
