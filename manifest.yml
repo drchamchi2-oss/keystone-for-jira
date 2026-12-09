@@ -1,14 +1,7 @@
 app:
-  id: "ari:cloud:ecosystem::app/0e5b3c1a-9d47-4a2f-8f61-2b7c9a1e5d30"
+  id: ari:cloud:ecosystem::app/9faba130-e1fd-4eb5-8f64-af886a8a8405
   runtime:
     name: nodejs22.x
-  # app.rovo metadata lands here once Atlassian's manifest schema accepts it (required
-  # from 2027-01-05 for apps that ship rovo:skill / rovo:mcp). See SUBMISSION.md.
-  # rovo:
-  #   tag: keystone
-  #   description: Expertise and bus-factor map built from your Jira work history
-  #   keywords: [bus-factor, expertise, handoff, context]
-
 permissions:
   scopes:
     - read:jira-work
@@ -83,7 +76,8 @@ modules:
           title: Project key
           type: string
           required: false
-          description: Project to scope the answer to, e.g. PAY. Defaults to the current project.
+          description: Project to scope the answer to, e.g. PAY. Defaults to the current
+            project.
 
     - key: find-knowledge-gaps
       name: Find knowledge gaps
@@ -142,7 +136,8 @@ modules:
   rovo:agent:
     - key: keystone-agent
       name: Keystone
-      description: Knows who knows the work, and where the team's knowledge has a single point of failure
+      description: Knows who knows the work, and where the team's knowledge has a
+        single point of failure
       prompt: resource:agent;prompts/keystone-agent.txt
       conversationStarters:
         - Who really knows PAY-412?
