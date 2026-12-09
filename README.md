@@ -98,10 +98,35 @@ forge deploy
 forge install                    # choose a Jira site
 ```
 
-Requirements: Jira Cloud site, Forge CLI ≥ 10, Node.js 22+.
+Requirements: Jira Cloud site, Forge CLI 16, Node.js 22.23.4+.
 
-The manifest ships with a placeholder `app.id`; `forge register` replaces it. If a site
-already has the app installed, bump `version` in `package.json` before `forge deploy`.
+`manifest.yml` already carries the registered app id
+(`ari:cloud:ecosystem::app/9faba130-e1fd-4eb5-8f64-af886a8a8405`), so `forge register` is not
+needed again — running it would issue a new app id and cut the app off from its existing
+deployment and storage. Deploy to **production** (`forge deploy -e production`); the sharing
+installation link points at the production environment. If a site already has the app
+installed, bump `version` in `package.json` before `forge deploy`.
+
+Note for the bundler: `tsconfig.json` must not set `noEmit: true`, or `forge deploy` fails
+with "TypeScript emitted no output". Typechecking still runs with `npm run typecheck`
+(`tsc --noEmit`).
+
+## Install it (Codegeist 2026 judges)
+
+Keystone is deployed to the **production** Forge environment with sharing enabled, so it can
+be installed from a link with no configuration step:
+
+- **Installation link:** <https://tinyurl.com/243d6mte> — a shortened redirect to the signed
+  Atlassian installation URL (the signed URL is 1,452 characters, longer than Devpost's
+  255-character link field; the full URL is in [`docs/install.html`](docs/install.html)).
+- **App id:** `ari:cloud:ecosystem::app/9faba130-e1fd-4eb5-8f64-af886a8a8405`
+- **Deployed version:** 2.0.0, production environment (eligible for Runs on Atlassian)
+- **Devpost submission:** <https://devpost.com/software/keystone-for-jira-who-actually-knows-the-work>
+- **Demo video:** <https://youtu.be/oGAT3Z-6Y7s>
+
+Sign in to a Jira Cloud site as an admin, open the installation link, pick the site and
+install. Then open any issue → **Apps** → **Keystone · who knows this**, and any project →
+**Apps** → **Knowledge Map**.
 
 ## Scopes
 
