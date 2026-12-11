@@ -19,9 +19,8 @@ MCP bonus categories.
 | ![Handoff brief](docs/screenshots/handoff-brief.png) | ![Knowledge map](docs/screenshots/knowledge-map.png) |
 | The handoff brief, ready to send or post as a comment | The project's Knowledge Map, ranked by bus factor |
 
-A 2-minute demo video (no voice-over, captions only) walks the same flows and shows the
-real test and manifest output: <https://youtu.be/oGAT3Z-6Y7s>. `node scripts/render_video.py`
-regenerates it from the captured screens.
+The demo video is a live screen recording of the app running inside Jira Cloud (no slides,
+captions only): <https://youtu.be/JOMgxuR9-l4>.
 
 Repository: <https://github.com/drchamchi2-oss/keystone-for-jira>
 
@@ -120,9 +119,9 @@ be installed from a link with no configuration step:
   Atlassian installation URL (the signed URL is 1,452 characters, longer than Devpost's
   255-character link field; the full URL is in [`docs/install.html`](docs/install.html)).
 - **App id:** `ari:cloud:ecosystem::app/9faba130-e1fd-4eb5-8f64-af886a8a8405`
-- **Deployed version:** 2.0.0, production environment (eligible for Runs on Atlassian)
+- **Deployed version:** 2.6.0, production environment (eligible for Runs on Atlassian)
 - **Devpost submission:** <https://devpost.com/software/keystone-for-jira-who-actually-knows-the-work>
-- **Demo video:** <https://youtu.be/oGAT3Z-6Y7s>
+- **Demo video (live screen recording):** <https://youtu.be/JOMgxuR9-l4>
 
 Sign in to a Jira Cloud site as an admin, open the installation link, pick the site and
 install. Then open any issue → **Apps** → **Keystone · who knows this**, and any project →
