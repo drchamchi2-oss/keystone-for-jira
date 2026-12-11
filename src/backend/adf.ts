@@ -8,6 +8,7 @@
 
 export interface AdfNode {
   type?: string;
+  version?: number;
   text?: string;
   content?: AdfNode[];
   attrs?: Record<string, unknown>;
@@ -37,7 +38,7 @@ export function cleanText(text: string, maxLength = 400): string {
 function paragraph(text: string, marks?: { type: string }[]): AdfNode {
   return {
     type: 'paragraph',
-    content: text ? [{ type: 'text', text, ...(marks ? { marks } : {}) }] : [],
+    content: text.trim() ? [{ type: 'text', text, ...(marks ? { marks } : {}) }] : [],
   };
 }
 
@@ -93,5 +94,5 @@ export function markdownToAdf(markdown: string): AdfNode {
   }
   flushBullets();
 
-  return { type: 'doc', attrs: { version: 1 }, content };
+  return { type: 'doc', version: 1, content: content.filter((n) => n.type !== 'paragraph' || (n.content ?? []).length > 0) };
 }

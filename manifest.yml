@@ -17,7 +17,7 @@ modules:
       resource: ui
       resolver:
         function: resolver
-      viewportSize: medium
+      viewportSize: xlarge
 
   jira:projectPage:
     - key: keystone-knowledge-map

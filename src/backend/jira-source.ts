@@ -1,4 +1,4 @@
-import { asUser, route, storage, type Route } from '@forge/api';
+import { asApp, asUser, route, storage, type Route } from '@forge/api';
 import type { EvidenceBundle, EvidenceEvent, IssueSnapshot, Person } from '../core/types';
 import type { KnowledgeSource } from '../core/handlers';
 import { adfToText, cleanText, markdownToAdf } from './adf';
@@ -42,12 +42,38 @@ function statusCategoryOf(issue: JiraIssue): IssueSnapshot['statusCategory'] {
   return 'todo';
 }
 
-async function jiraJson<T>(url: Route, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await asUser().requestJira(url, {
+/**
+ * Jira request that prefers the viewing user's identity and falls back to the app's own
+ * identity. A site can refuse to mint a user token for an installed app (for example right
+ * after the account's sign-in method changes), and the map must still render instead of
+ * showing a consent loop, so a 401/403 on the user path is retried once as the app.
+ */
+let userIdentityAvailable: boolean | null = null;
+
+async function jiraRequest(url: Route, init?: { method?: string; body?: unknown }) {
+  const options = {
     method: init?.method ?? 'GET',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: init?.body ? JSON.stringify(init.body) : undefined,
-  });
+  };
+  if (userIdentityAvailable !== false) {
+    try {
+      const res = await asUser().requestJira(url, options);
+      if (res.status !== 401 && res.status !== 403) {
+        userIdentityAvailable = true;
+        return res;
+      }
+      userIdentityAvailable = false;
+    } catch (error) {
+      userIdentityAvailable = false;
+      console.warn(`Keystone: user identity unavailable (${(error as Error)?.message ?? 'unknown'}), using the app identity`);
+    }
+  }
+  return asApp().requestJira(url, options);
+}
+
+async function jiraJson<T>(url: Route, init?: { method?: string; body?: unknown }): Promise<T> {
+  const res = await jiraRequest(url, init);
   if (res.status === 429) {
     // One retry, honouring the server's hint. Forge functions are short-lived, so we do
     // not loop.
@@ -182,7 +208,7 @@ export class ForgeKnowledgeSource implements KnowledgeSource {
   constructor(private readonly context: ForgeContext) {}
 
   private async cached<T>(key: string, loader: () => Promise<T>): Promise<T> {
-    const cacheKey = `keystone:v1:${this.context.projectKey}:${key}`;
+    const cacheKey = `keystone:v2:${this.context.projectKey}:${key}`;
     try {
       const hit = (await storage.get(cacheKey)) as { exp?: number; v?: T } | undefined;
       if (hit && typeof hit.exp === 'number' && hit.exp > Date.now() && hit.v !== undefined) {
@@ -271,12 +297,13 @@ export class ForgeKnowledgeSource implements KnowledgeSource {
   }
 
   async commentOnIssue(issueKey: string, markdown: string) {
-    const res = await asUser().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+    const res = await jiraRequest(route`/rest/api/3/issue/${issueKey}/comment`, {
       method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body: markdownToAdf(markdown) }),
+      body: { body: markdownToAdf(markdown) },
     });
     if (!res.ok) {
+      const detail = await res.text();
+      console.error(`Keystone: comment post failed ${res.status} ${cleanText(detail, 300)}`);
       return { ok: false };
     }
     const body = (await res.json()) as { self?: string };

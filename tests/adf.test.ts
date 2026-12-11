@@ -47,7 +47,9 @@ describe('markdownToAdf', () => {
 
   it('creates a valid document shell', () => {
     expect(adf.type).toBe('doc');
-    expect(adf.attrs?.version).toBe(1);
+    // ADF puts the version at the document level; attrs.version is rejected by Jira with INVALID_INPUT.
+    expect(adf.version).toBe(1);
+    expect(adf.attrs?.version).toBeUndefined();
   });
 
   it('maps headings, paragraphs and lists', () => {
